@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Palazo - Size & Colour</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Customize Your Palazo</h1>
+        <span class="badge">Step 2 of 3</span>
+      </div>
+
+      <div class="product-preview">
+        <img
+          class="product-image-small"
+          alt="Palazo"
+          src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=400&q=80"
+        />
+      </div>
+
+      <div class="card" id="packageInfo"></div>
+
+      <form id="customizeForm" class="card" style="margin-top: 16px">
+        <h3>Choose Size & Colour for Each Piece</h3>
+        <p class="helper" style="margin-bottom: 16px; margin-top: 0;">Select size and colour for each helai in your package.</p>
+
+        <div id="colourInputs"></div>
+
+        <div class="footer-actions">
+          <a href="index.html"><button class="btn secondary" type="button">Back</button></a>
+          <button class="btn" type="submit">Continue to Checkout</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const selectedPackage = JSON.parse(localStorage.getItem("palazoPackage") || "null");
+      const packageInfo = document.getElementById("packageInfo");
+      const colourInputs = document.getElementById("colourInputs");
+      const form = document.getElementById("customizeForm");
+
+      if (!selectedPackage) {
+        window.location.href = "index.html";
+      } else {
+        packageInfo.innerHTML = `
+          <h2>Selected Package</h2>
+          <div class="row"><span>${selectedPackage.qty} helai</span><strong>RM${selectedPackage.price}</strong></div>
+          <p class="subtle" style="margin-bottom:0;">Next: choose your size and colours before checkout.</p>
+        `;
+
+        for (let i = 1; i <= selectedPackage.qty; i++) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "helai-item";
+          wrapper.style.marginBottom = "12px";
+          wrapper.innerHTML = `
+            <h3 style="margin-bottom: 10px; color: var(--brand); font-size: 16px;">Helai ${i}</h3>
+            <div class="size-color-row">
+              <div>
+                <label for="size-${i}">Size</label>
+                <select id="size-${i}" required>
+                  <option value="">Size</option>
+                  <option>S</option>
+                  <option>M</option>
+                  <option>L</option>
+                  <option>XL</option>
+                  <option>2XL</option>
+                </select>
+              </div>
+              <div>
+                <label for="colour-${i}">Colour</label>
+                <select id="colour-${i}" required>
+                  <option value="">Colour</option>
+                  <option value="Black">Black</option>
+                  <option value="Navy">Navy</option>
+                  <option value="Maroon">Maroon</option>
+                  <option value="Olive">Olive</option>
+                  <option value="Beige">Beige</option>
+                  <option value="Dusty Pink">Dusty Pink</option>
+                  <option value="White">White</option>
+                  <option value="Lavender">Lavender</option>
+                </select>
+                <div id="preview-${i}" class="color-preview" style="display: none;"></div>
+              </div>
+            </div>
+          `;
+          colourInputs.appendChild(wrapper);
+          
+          // Add change listeners to highlight when selected
+          setTimeout(() => {
+            const colorMap = {
+              'Black': '#000000',
+              'Navy': '#1a2b4a',
+              'Maroon': '#800020',
+              'Olive': '#808000',
+              'Beige': '#d9c5b2',
+              'Dusty Pink': '#d5a6bd',
+              'White': '#ffffff',
+              'Lavender': '#b8a4d4'
+            };
+
+            document.getElementById(`size-${i}`).addEventListener('change', function() {
+              if (this.value) {
+                this.classList.add('selected');
+              } else {
+                this.classList.remove('selected');
+              }
+            });
+            
+            document.getElementById(`colour-${i}`).addEventListener('change', function() {
+              const preview = document.getElementById(`preview-${i}`);
+              if (this.value) {
+                this.classList.add('selected');
+                const color = this.value;
+                const colorCode = colorMap[color];
+                preview.innerHTML = `
+                  <span class="color-indicator" style="background-color: ${colorCode}; ${color === 'White' ? 'border: 2px solid #ddd;' : ''}"></span>
+                  <span>${color}</span>
+                `;
+                preview.style.display = 'inline-flex';
+              } else {
+                this.classList.remove('selected');
+                preview.style.display = 'none';
+              }
+            });
+          }, 100);
+        }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const items = [];
+        for (let i = 1; i <= selectedPackage.qty; i++) {
+          const size = document.getElementById(`size-${i}`).value;
+          const colour = document.getElementById(`colour-${i}`).value;
+          
+          if (!size) {
+            alert(`Please select size for helai ${i}.`);
+            return;
+          }
+          if (!colour) {
+            alert(`Please select colour for helai ${i}.`);
+            return;
+          }
+          
+          items.push({ size, colour });
+        }
+
+        localStorage.setItem(
+          "palazoOrder",
+          JSON.stringify({
+            product: "Palazo",
+            packageQty: selectedPackage.qty,
+            packagePrice: selectedPackage.price,
+            items,
+          })
+        );
+
+        window.location.href = "checkout.html";
+      });
+    </script>
+  </body>
+</html>
